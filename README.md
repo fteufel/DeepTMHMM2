@@ -6,7 +6,7 @@ DeepTMHMM2 is a transmembrane protein topology and membrane type predictor.
 ## Features
 - **Protein Type**: Predicts the type of protein (e.g., globular, alpha TM, beta barrel).
 - **Topology Prediction**: Predicts signal peptides, transmembrane helices, beta barrels, reentrant loops, and interfacial helices.
-- **Membrane Type**: Predicts the specific membrane environment of the protein across 17 different types.
+- **Membrane Type**: Predicts the specific membrane environment of the protein across 13 different types.
 
 ## Installation
 

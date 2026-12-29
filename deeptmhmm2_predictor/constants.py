@@ -7,7 +7,7 @@ Model checkpoint paths are managed by weights.py.
 
 from typing import List, Dict, Any
 
-# Supported membrane type names and their indices in the model
+# Supported membrane type names and their indices in the model output
 MEMBRANE_TYPE_NAMES: Dict[int, str] = {
     0: "Archaebacterial membrane",
     1: "Bacterial Gram-negative inner membrane",
@@ -18,40 +18,34 @@ MEMBRANE_TYPE_NAMES: Dict[int, str] = {
     6: "Thylakoid membrane",
     7: "Bacterial Gram-positive plasma membrane",
     8: "Golgi membrane",
-    9: "Nuclear inner membrane",
-    # 10: Peroxisome membrane (Not supported)
-    11: "Endosome membrane",
-    12: "Vacuole membrane",
     13: "Vesicle membrane",
     14: "Viral membrane",
-    # 15: Chloroplast inner membrane (Not supported)
     16: "Chloroplast outer membrane",
     17: "Mitochondrial outer membrane",
-    18: "Lysosome membrane",
-    # 19: Nuclear outer membrane (Not supported)
-    # 20: Cytoplasmic granule membrane (Not supported)
 }
 
-# Empirical thresholds for supported membrane types (multi-label)
-MEMBRANE_TYPE_THRESHOLDS: Dict[int, float] = {
-    0: 0.717,  # Archaebacterial membrane
-    1: 0.374,  # Bacterial Gram-negative inner membrane
-    2: 0.899,  # Bacterial Gram-negative outer membrane
-    3: 0.172,  # Eukaryotic plasma membrane
-    4: 0.323,  # Mitochondrial inner membrane
-    5: 0.182,  # Endoplasmic reticulum membrane
-    6: 0.535,  # Thylakoid membrane
-    7: 0.485,  # Bacterial Gram-positive plasma membrane
-    8: 0.818,  # Golgi membrane
-    9: 0.040,  # Nuclear inner membrane
-    11: 0.020, # Endosome membrane
-    12: 0.101, # Vacuole membrane
-    13: 0.303, # Vesicle membrane
-    14: 0.535, # Viral membrane
-    16: 0.606, # Chloroplast outer membrane
-    17: 0.303, # Mitochondrial outer membrane
-    18: 0.010, # Lysosome membrane
+# Platt calibration parameters for supported membrane types (multi-label).
+# The calibrated probability of class i is 1 / (1 + exp(-(A_i * p_i + B_i))) where p_i
+# is the raw model probability; a class is predicted where the calibrated probability
+# is at least CALIBRATION_CUTOFF. Fitted on pooled out-of-fold cross-validation
+# validation predictions.
+MEMBRANE_TYPE_PLATT_PARAMS: Dict[int, tuple] = {
+    0: (7.3105, -5.4583),  # Archaebacterial membrane
+    1: (5.9751, -3.1564),  # Bacterial Gram-negative inner membrane
+    2: (8.0975, -5.3119),  # Bacterial Gram-negative outer membrane
+    3: (7.8462, -3.3343),  # Eukaryotic plasma membrane
+    4: (7.9980, -3.6678),  # Mitochondrial inner membrane
+    5: (6.7484, -3.2135),  # Endoplasmic reticulum membrane
+    6: (7.4749, -3.6745),  # Thylakoid membrane
+    7: (5.2048, -3.5287),  # Bacterial Gram-positive plasma membrane
+    8: (4.8708, -3.9205),  # Golgi membrane
+    13: (6.4771, -4.3262),  # Vesicle membrane
+    14: (6.6439, -4.8841),  # Viral membrane
+    16: (7.6840, -6.3937),  # Chloroplast outer membrane
+    17: (10.8585, -4.6456),  # Mitochondrial outer membrane
 }
+
+CALIBRATION_CUTOFF = 0.5
 
 # Mapping from raw marginal probability indices to plotting categories
 # 0: I/O (merged), 2: Signal, 3: Alpha, 4: Beta, 5: Reentrant, 6: Interfacial, 7: Transit

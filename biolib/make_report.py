@@ -22,6 +22,35 @@ def is_prediction(entry: dict) -> bool:
     return "id" in entry
 
 
+# Class order of the membrane type classifier (index into
+# membrane_types_probabilities). Kept in sync with
+# deeptmhmm2_predictor.constants.MEMBRANE_TYPE_NAMES; duplicated here because
+# the biolib report runs standalone against the JSON output.
+MEMBRANE_TYPE_NAMES = [
+    "Archaebacterial membrane",
+    "Bacterial Gram-negative inner membrane",
+    "Bacterial Gram-negative outer membrane",
+    "Eukaryotic plasma membrane",
+    "Mitochondrial inner membrane",
+    "Endoplasmic reticulum membrane",
+    "Thylakoid membrane",
+    "Bacterial Gram-positive plasma membrane",
+    "Golgi membrane",
+    "Vesicle membrane",
+    "Viral membrane",
+    "Chloroplast outer membrane",
+    "Mitochondrial outer membrane",
+]
+
+
+def _mem_prob_index(type_name: str, mem_probs: list) -> int:
+    """Index of a membrane type name in the probability vector; -1 if unknown."""
+    try:
+        return MEMBRANE_TYPE_NAMES.index(type_name)
+    except ValueError:
+        return -1
+
+
 def render_entry(entry: dict) -> str:
     """Render a single prediction entry as a Markdown block."""
     lines = []
@@ -33,14 +62,34 @@ def render_entry(entry: dict) -> str:
     lines.append(f"## {seq_id} | {prot_type}")
     lines.append("")
 
-    # --- Membrane types (only for non-globular) ---
+    # --- Membrane type probability table (only for non-globular) ---
+    # One table carries the whole story: all assigned types (however many)
+    # plus the top unassigned ones so near-misses are visible. Assigned rows
+    # are bolded, which IS the prediction. Zero-probability rows are dropped.
     if not prot_type.lower().startswith("globular"):
         mem_types = entry.get("membrane_types", [])
-        if mem_types:
-            lines.append(f"**Membrane type(s):** {', '.join(mem_types)}")
+        mem_probs = entry.get("membrane_types_probabilities", [])
+        ranked_all = sorted(
+            ((name, float(mem_probs[i])) for i, name in enumerate(MEMBRANE_TYPE_NAMES)
+             if i < len(mem_probs) and mem_probs[i] > 0.0),
+            key=lambda kv: kv[1], reverse=True,
+        )
+        assigned = [(n, p) for n, p in ranked_all if n in mem_types]
+        others = [(n, p) for n, p in ranked_all if n not in mem_types][:3]
+        ranked = assigned + others
+        if ranked:
+            lines.append("**Membrane type probabilities** (threshold 0.5):")
+            lines.append("")
+            prob_rows = [
+                [f"**{name}**" if name in mem_types else name, f"{p:.2f}",
+                 "**yes**" if name in mem_types else "no"]
+                for name, p in ranked
+            ]
+            lines.append(tabulate(prob_rows, headers=["Type", "Probability", "Predicted"], tablefmt="github"))
+            lines.append("")
         else:
-            lines.append("**Membrane type(s):** —")
-        lines.append("")
+            lines.append("**Membrane type probabilities:** —")
+            lines.append("")
 
     # --- Embedded figure + per-entry download ---
     figure_path = f"{seq_id}_plot.png"       # relative path for Markdown

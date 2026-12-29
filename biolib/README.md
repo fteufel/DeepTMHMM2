@@ -1,10 +1,10 @@
-# DeepTMHMM 2
+# DeepTMHMM2
 
-DeepTMHMM 2 is a predictor for transmembrane protein topology and membrane type. Given a protein sequence, it predicts:
+DeepTMHMM2 is a predictor for transmembrane protein topology and membrane type. Given a protein sequence, it predicts:
 
 - **Protein type**: Globular, Alpha-helical TM, Beta-barrel, or Transit/Signal peptide-containing variants.
 - **Topology**: The arrangement of transmembrane segments, signal peptides, transit peptides, reentrant loops, and interfacial helices, annotated per residue.
-- **Membrane type**: The specific membrane environment the protein resides in, across 17 types (e.g. Eukaryotic plasma membrane, Bacterial inner membrane, Mitochondrial inner membrane).
+- **Membrane type**: The specific membrane environment the protein resides in, across 13 types (e.g. Eukaryotic plasma membrane, Bacterial inner membrane, Mitochondrial inner membrane).
 
 ## Input
 
@@ -29,7 +29,7 @@ The following files are available for download from the results page:
 | `predictions.json` | Full JSON summary of all predictions. |
 | `predicted_topologies.3line` | Three-line format: FASTA header, sequence, topology string. |
 | `TMRs.gff3` | Predicted topology elements in GFF3 format. |
-| `membrane_types.tsv` | Per-sequence membrane type probabilities for all 21 types. |
+| `membrane_types.tsv` | Per-sequence membrane type probabilities for all 13 types. |
 | `*_plot.png` | Per-sequence topology and posterior probability plot (if plots enabled). |
 
 ### JSON output fields

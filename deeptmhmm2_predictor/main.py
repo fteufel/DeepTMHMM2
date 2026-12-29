@@ -20,7 +20,6 @@ from time import time
 from .constants import (
     MEMBRANE_TYPE_NAMES,
     DISPLAY_PROT_TYPE_MAPPING,
-    MEMBRANE_TYPE_THRESHOLDS
 )
 from .weights import ensure_weights
 from .model.container import ModelContainer
@@ -32,6 +31,7 @@ from .utils.postprocessing import (
     suppress_implausible_predictions,
     aggregate_topology_predictions, 
     aggregate_memtype_predictions,
+    calibrate_memtype_probabilities,
     translate_ab_topology,
     get_named_regions
 )
@@ -190,11 +190,12 @@ def main():
                 # Aggregate via agreement-based voting and thresholding
                 final_topo_ab, final_marginals_ab = aggregate_topology_predictions(all_topo_seq, all_marginals_seq)
                 pred_mem_indices, mem_probs = aggregate_memtype_predictions(all_mem_probs_seq)
+                mem_probs_calibrated = calibrate_memtype_probabilities(mem_probs)
                 final_topo_ab = suppress_implausible_predictions(final_topo_ab)
 
 
-                # Select main membrane type from predicted indices (highest probability among valid predictions)
-                main_mem_idx = max(pred_mem_indices, key=lambda i: mem_probs[i])
+                # Select main membrane type from predicted indices (highest calibrated probability)
+                main_mem_idx = max(pred_mem_indices, key=lambda i: mem_probs_calibrated[i])
                 # infer predicted protein type
                 type_code = infer_structural_type(final_topo_ab)
                 
@@ -217,7 +218,7 @@ def main():
                 if type_code in ["I", "S", "T"]:
                     predicted_mem_names = []
                     mem_names_str = ""
-                    mem_probs = np.zeros_like(mem_probs)
+                    mem_probs_calibrated = np.zeros_like(mem_probs_calibrated)
                     final_topo_out = final_topo_ab.replace("a", "I").replace("b", "O")
 
                 # The full info for this sample - json format.
@@ -225,7 +226,7 @@ def main():
                     "id": seq_id,
                     "type": type,
                     "membrane_types": predicted_mem_names,
-                    "membrane_types_probabilities": mem_probs.round(2).tolist(),
+                    "membrane_types_probabilities": mem_probs_calibrated.round(2).tolist(),
                     "topology_string": final_topo_out,
                     "segments": named_regions,
                 }
@@ -248,7 +249,7 @@ def main():
                 # Prepping tabular data
                 row = {"id": seq_id}
                 for idx, name in MEMBRANE_TYPE_NAMES.items():
-                    row[name] = mem_probs.round(2)[idx]
+                    row[name] = mem_probs_calibrated.round(2)[idx]
                 memtype_table_data.append(row)
                 
                 pbar.update(1)

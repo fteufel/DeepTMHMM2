@@ -33,13 +33,13 @@ from tqdm import tqdm
 from .constants import (
     DISPLAY_PROT_TYPE_MAPPING,
     MEMBRANE_TYPE_NAMES,
-    MEMBRANE_TYPE_THRESHOLDS,
 )
 from .model.container import ModelContainer
 from .utils.esm_embed import get_embedding
 from .utils.formats import gff3_format
 from .utils.plotting import plot_prediction
 from .utils.postprocessing import (
+    calibrate_memtype_probabilities,
     aggregate_memtype_predictions,
     aggregate_topology_predictions,
     get_named_regions,
@@ -352,6 +352,7 @@ class DeepTMHMM2:
                     all_topo, all_marginals
                 )
                 pred_mem_indices, mem_probs = aggregate_memtype_predictions(all_mem_probs)
+                mem_probs_calibrated = calibrate_memtype_probabilities(mem_probs)
                 final_topo_ab = suppress_implausible_predictions(final_topo_ab)
 
                 # --- postprocessing ---
@@ -380,7 +381,7 @@ class DeepTMHMM2:
                     sequence=sequence,
                     type=DISPLAY_PROT_TYPE_MAPPING[type_code],
                     membrane_types=predicted_mem_names,
-                    membrane_types_probabilities=mem_probs,
+                    membrane_types_probabilities=mem_probs_calibrated,
                     topology_string=final_topo_out,
                     segments=named_regions,
                     _topology_ab=final_topo_ab,
