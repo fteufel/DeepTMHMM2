@@ -1,10 +1,14 @@
 # DeepTMHMM2
 
+*Package Version 0.2.0*
+
 DeepTMHMM2 is a predictor for transmembrane protein topology and membrane type. Given a protein sequence, it predicts:
 
 - **Protein type**: Globular, Alpha-helical TM, Beta-barrel, or Transit/Signal peptide-containing variants.
 - **Topology**: The arrangement of transmembrane segments, signal peptides, transit peptides, reentrant loops, and interfacial helices, annotated per residue.
 - **Membrane type**: The specific membrane environment the protein resides in, across 13 types (e.g. Eukaryotic plasma membrane, Bacterial inner membrane, Mitochondrial inner membrane).
+
+DeepTMHMM2 is the successor method to [DeepTMHMM](https://dtu.biolib.com/DeepTMHMM), which in turn is the successor to [TMHMM](https://services.healthtech.dtu.dk/services/TMHMM-2.0/).
 
 ## Input
 
@@ -71,11 +75,11 @@ Each membrane type has its own biological mapping of inside and outside, and its
 | Thylakoid membrane | `J` | Stroma | `j` | Thylakoid space |
 | Bacterial Gram-positive plasma membrane | `K` | Cytoplasmic | `k` | Periplasmic |
 | Golgi membrane | `L` | Cytoplasmic | `l` | Lumenal |
-| Nuclear inner membrane | `N` | Nucleus matrix | `n` | Intermembrane space |
-| Endosome membrane | `P` | Cytoplasmic | `p` | Lumenal |
-| Vacuole membrane | `Q` | Cytoplasmic | `q` | Lumenal |
 | Vesicle membrane | `T` | Cytoplasmic | `t` | Lumenal |
 | Viral membrane | `V` | Intravirion | `v` | Virion surface |
 | Chloroplast outer membrane | `x` | Intermembrane space | `X` | Cytoplasmic |
 | Mitochondrial outer membrane | `y` | Intermembrane space | `Y` | Cytoplasmic |
-| Lysosome membrane | `3` | Cytoplasmic | `4` | Lumenal |
+
+## Local Usage
+
+DeepTMHMM2 is distributed as a Python package, available at: https://github.com/fteufel/DeepTMHMM2

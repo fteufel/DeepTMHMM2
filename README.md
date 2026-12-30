@@ -124,6 +124,13 @@ print(preds[0].membrane_types_probabilities)
 
 > DeepTMHMM2 enables accurate prediction of transmembrane protein topology and subcellular location
 Felix Teufel, Jeppe Hallgren, Henrik Nielsen, Anders Krogh, Konstantinos D. Tsirigos, Ole Winther
-bioRxiv 2026.08.24.746435; doi: https://doi.org/10.64898/2026.08.24.74643
+bioRxiv 2026.08.24.746435; doi: https://doi.org/10.64898/2026.08.24.746435
 
 The downloadable version is free for academic use. Please inquire for commercial licensing.
+
+## Updates
+
+- 0.2.0: Membrane type prediction update
+    - All membrane types report calibrated probabilities with a 0.5 decision threshold
+    - Lysosome membrane, Nuclear Inner Membrane, Endosome Membrane and Vacuole Membrane are no longer supported due to low performance after calibration.
+- 0.1.0: Initial release

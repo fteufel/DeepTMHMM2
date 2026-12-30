@@ -62,6 +62,15 @@ def render_entry(entry: dict) -> str:
     lines.append(f"## {seq_id} | {prot_type}")
     lines.append("")
 
+    # --- Embedded figure + per-entry download (topology is the primary output) ---
+    figure_path = f"{seq_id}_plot.png"       # relative path for Markdown
+    figure_abs  = os.path.join("results", figure_path)
+    if os.path.exists(figure_abs):
+        lines.append(f"**Download:** [PNG]({figure_path})")
+        lines.append("")
+        lines.append(f"![Topology plot for {seq_id}]({figure_path})")
+        lines.append("")
+
     # --- Membrane type probability table (only for non-globular) ---
     # One table carries the whole story: all assigned types (however many)
     # plus the top unassigned ones so near-misses are visible. Assigned rows
@@ -90,15 +99,6 @@ def render_entry(entry: dict) -> str:
         else:
             lines.append("**Membrane type probabilities:** —")
             lines.append("")
-
-    # --- Embedded figure + per-entry download ---
-    figure_path = f"{seq_id}_plot.png"       # relative path for Markdown
-    figure_abs  = os.path.join("results", figure_path)
-    if os.path.exists(figure_abs):
-        lines.append(f"**Download:** [PNG]({figure_path})")
-        lines.append("")
-        lines.append(f"![Topology plot for {seq_id}]({figure_path})")
-        lines.append("")
 
     # --- Segments table ---
     segments = entry.get("segments", [])
