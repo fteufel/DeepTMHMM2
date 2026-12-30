@@ -1,5 +1,5 @@
 """
-Post-processing utilities for DeepTM predictions.
+Post-processing utilities for DeepTMHMM predictions.
 Includes topology voting, membrane type thresholding, and label translation.
 """
 
@@ -8,8 +8,9 @@ import numpy as np
 from itertools import groupby
 from typing import List, Tuple, Dict
 from ..constants import (
-    MEMBRANE_TYPE_THRESHOLDS, 
-    MEMBRANE_TOPOLOGY_MAP, 
+    MEMBRANE_TYPE_PLATT_PARAMS,
+    CALIBRATION_CUTOFF,
+    MEMBRANE_TOPOLOGY_MAP,
     MEMBRANE_REGION_NAMES,
     MARGINAL_CATEGORY_MAPPING
 )
@@ -162,26 +163,39 @@ def aggregate_topology_predictions(
             
     return final_topology, final_marginals
 
+def calibrate_memtype_probabilities(probs_np: np.ndarray) -> np.ndarray:
+    """Map raw per-class probabilities to calibrated probabilities via Platt scaling."""
+    calibrated = np.zeros_like(probs_np)
+    for idx, (a, b) in MEMBRANE_TYPE_PLATT_PARAMS.items():
+        if idx < len(calibrated):
+            calibrated[idx] = 1.0 / (1.0 + np.exp(-np.clip(a * probs_np[idx] + b, -30, 30)))
+    return calibrated
+
+
 def aggregate_memtype_predictions(all_memtype_probs: List[torch.Tensor]) -> Tuple[List[int], torch.Tensor]:
-    """Averaging and thresholding for multi-label membrane type predictions."""
+    """Averaging and Platt-calibrated thresholding for multi-label membrane type predictions.
+
+    Returns the list of predicted class indices and the raw averaged probabilities.
+    The calibrated probabilities are available via calibrate_memtype_probabilities.
+    """
     avg_probs = torch.stack(all_memtype_probs).mean(dim=0)
     probs_np = avg_probs.detach().to(torch.float32).cpu().numpy().squeeze()
-    
+    calibrated = calibrate_memtype_probabilities(probs_np)
+
     all_predicted_indices = []
     supported_probs = {}
 
-    
-    for idx in MEMBRANE_TYPE_THRESHOLDS:
-        supported_probs[idx] = probs_np[idx]
-        if probs_np[idx] >= MEMBRANE_TYPE_THRESHOLDS[idx]:
+    for idx in MEMBRANE_TYPE_PLATT_PARAMS:
+        supported_probs[idx] = calibrated[idx]
+        if calibrated[idx] >= CALIBRATION_CUTOFF:
             all_predicted_indices.append(idx)
-            
-    # If no type passes its threshold, return the argmax of supported types
+
+    # If no type passes the cutoff, return the argmax of supported types
     if not all_predicted_indices:
         if supported_probs:
             main_idx = max(supported_probs, key=supported_probs.get)
             all_predicted_indices = [main_idx]
-            
+
     return all_predicted_indices, probs_np
     
 
